@@ -1,0 +1,185 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flight Ops Insights</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script type="module" crossorigin src="/assets/index-l5Ne2MI0.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Cb8MK_05.css">
+</head>
+<body>
+
+<header class="top">
+<div class="top-in">
+<div class="brand">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7FB0FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l7 2 2 7 9-16z"/></svg>
+Flight Ops Insights
+</div>
+<nav aria-label="Steps">
+<ol class="steps">
+<li><button class="step" id="nav-upload" type="button" aria-current="step"><span class="n" aria-hidden="true">1</span>Upload</button></li>
+<li><button class="step" id="nav-check" type="button" disabled><span class="n" aria-hidden="true">2</span>Check data</button></li>
+<li><button class="step" id="nav-dash" type="button" disabled><span class="n" aria-hidden="true">3</span>Overview</button></li>
+</ol>
+</nav>
+</div>
+</header>
+
+<main>
+
+<!-- 1. Upload -->
+<section class="view" id="view-upload" aria-labelledby="h-upload">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 class="title" id="h-upload">Upload flight data</h1>
+<p class="lead">Upload an Excel workbook with one row per flight. The page reads it in your browser, matches the columns, checks the data and builds an overview.</p>
+</div>
+<div class="err" id="upload-error" role="alert"></div>
+<div class="row">
+<div class="drop" id="drop">
+<div id="drop-idle" style="display:flex;flex-direction:column;align-items:center;gap:16px">
+<div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg></div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<h2>Drop your Excel file here</h2>
+<p class="sub">.xlsx, .xlsm or .xls. The first sheet is read, with headers in row 1.</p>
+</div>
+<span class="btn primary filebtn">Choose Excel file<input id="file" type="file" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" aria-label="Choose Excel file"></span>
+<p class="cap">Large files, such as 100,000+ rows, take several seconds to read.</p>
+</div>
+<div id="drop-busy" hidden style="display:flex;flex-direction:column;align-items:center;gap:20px" role="status" aria-live="polite">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h2 id="busy-title">Reading your file</h2>
+<p class="sub" id="busy-sub"></p>
+</div>
+<div class="prog" aria-hidden="true"><i id="busy-bar" style="width:5%"></i></div>
+<ul class="stages" id="stages">
+<li data-s="0"><span class="dot"></span>Opening the workbook</li>
+<li data-s="1"><span class="dot"></span>Reading rows</li>
+<li data-s="2"><span class="dot"></span>Matching columns</li>
+<li data-s="3"><span class="dot"></span>Checking data</li>
+</ul>
+</div>
+</div>
+<aside class="card" style="flex:2 1 340px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<h2>What the file should contain</h2>
+<p class="sub">Header names can differ slightly. You can adjust the match on the next screen.</p>
+</div>
+<ul class="plain groups">
+<li><div class="h">Flight<span class="tag req">Needed</span></div><div class="d">Flight date, displayed flight number. Also used if present: flight reference ID, aircraft registration.</div></li>
+<li><div class="h">Route<span class="tag opt">Optional</span></div><div class="d">Actual and scheduled leg (ICAO), departure and arrival airport (ICAO and IATA). Unlocks airport and route tables.</div></li>
+<li><div class="h">Departure and arrival procedures<span class="tag opt">Optional</span></div><div class="d">Planned and actual SID, planned and actual STAR, planned route name.</div></li>
+<li><div class="h">Runways<span class="tag opt">Optional</span></div><div class="d">Scheduled and actual take-off runway, scheduled and actual landing runway.</div></li>
+</ul>
+</aside>
+</div>
+</section>
+
+<!-- 2. Check -->
+<section class="view" id="view-check" aria-labelledby="h-check" hidden>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 class="title" id="h-check">Check your data</h1>
+<p class="lead">Here is what we found in the file, what we fixed, and how each column was matched.</p>
+</div>
+<div class="filecard">
+<div class="fileico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg></div>
+<div style="flex:1 1 240px;min-width:0">
+<div id="c-file" style="font-size:16px;font-weight:600;overflow-wrap:anywhere"></div>
+<div id="c-meta" class="sub"></div>
+</div>
+<button class="btn" id="replace" type="button">Replace file</button>
+</div>
+<div class="stats" aria-live="polite">
+<div class="stat"><span>Rows read</span><b id="s-read">0</b></div>
+<div class="stat"><span style="color:var(--good-ink)">Flights ready</span><b id="s-ready">0</b></div>
+<div class="stat"><span style="color:var(--warn-ink)">Skipped</span><b id="s-skip">0</b></div>
+<div class="stat"><span>Dates covered</span><b id="s-days" style="font-size:20px;line-height:1.7">n/a</b></div>
+</div>
+<div class="err" id="c-block" role="status"></div>
+<div class="card" id="rw-card">
+<div style="display:flex;flex-direction:column;gap:4px">
+<h2>Runway usage by station and date</h2>
+<p class="sub">Enter one or more station codes (up to 30), choose actual or scheduled runways, then pick a single date or a whole month.</p>
+</div>
+<div class="filters" role="group" aria-label="Runway usage inputs">
+<label>Station code (up to 30)<input id="rw-station" type="text" list="rw-list" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. DEL, BOM, BLR" style="width:min(300px,100%)"></label>
+<datalist id="rw-list"></datalist>
+<label>Runways<select id="rw-basis"><option value="A">Actual</option><option value="S">Scheduled</option></select></label>
+<label>Compliance check<select id="rw-comp"><option value="">All flights</option><option value="C">Compliance</option><option value="N">Non-compliance</option></select></label>
+<label>Tolerance (±)<input id="rw-tol" type="number" min="0" max="18" step="1" value="5" inputmode="numeric" style="width:110px"></label>
+<label>Date<input id="rw-date" type="date"></label>
+<span class="sub" aria-hidden="true" style="min-height:44px;display:flex;align-items:center">or</span>
+<label>Month<select id="rw-month"><option value="">Select month</option></select></label>
+<button class="btn" id="rw-clear" type="button">Clear period</button>
+<div class="chips" id="rw-chips" role="group" aria-label="Busiest stations"></div>
+</div>
+<div><button class="btn primary" id="rw-get" type="button">Get data</button></div>
+<p class="sub" id="rw-msg" role="status" aria-live="polite">Choose your filters, then click Get data.</p>
+<div id="rw-exportrow" hidden style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button class="btn" id="rw-export" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>Export to Excel</button>
+<button class="btn" id="rw-graph-btn" type="button" aria-expanded="false" aria-controls="rw-graph"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7M3 20h18"/></svg><span id="rw-graph-label">View graph</span></button>
+<span class="sub" id="rw-export-msg" role="status" aria-live="polite"></span>
+</div>
+<div id="rw-out" hidden style="display:flex;flex-direction:column;gap:16px"></div>
+<div id="rw-graph" hidden style="display:flex;flex-direction:column;gap:16px"></div>
+</div>
+<div class="card">
+<div style="display:flex;flex-direction:column;gap:4px">
+<h2>Column matching</h2>
+<p class="sub">Choose which column in your file holds each field. “Filled” is the share of rows with a value.</p>
+</div>
+<div class="scroll">
+<table style="min-width:760px">
+<thead><tr><th scope="col">Field</th><th scope="col">Your column</th><th scope="col">Sample value</th><th scope="col" class="r">Filled</th><th scope="col">Status</th></tr></thead>
+<tbody id="map-body"></tbody>
+</table>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px">
+<button class="btn" id="back" type="button">Back</button>
+<button class="btn primary" id="calc" type="button">Continue to overview</button>
+</div>
+</section>
+
+<!-- 3. Overview -->
+<section class="view" id="view-dash" aria-labelledby="h-dash" hidden>
+<div class="dash-head">
+<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:8px">
+<h1 class="title" id="h-dash">Overview</h1>
+<p class="sub" id="d-sub" style="font-size:14px"></p>
+</div>
+<button class="btn primary" id="new" type="button">Upload new file</button>
+</div>
+<div class="kpis" id="kpis" aria-label="Key figures"></div>
+<div class="card">
+<div style="display:flex;flex-direction:column;gap:4px">
+<h2>Flights per day</h2>
+<p class="sub" id="chart-sub"></p>
+</div>
+<div id="chart"></div>
+</div>
+<div class="row">
+<div class="card" style="flex:1 1 360px">
+<div style="display:flex;flex-direction:column;gap:4px"><h2>Busiest departure airports</h2><p class="sub">Top 8 by number of flights</p></div>
+<div class="scroll"><table style="min-width:300px"><thead><tr><th scope="col">Airport</th><th scope="col" class="r">Flights</th><th scope="col" class="r">Share</th></tr></thead><tbody id="t-airports"></tbody></table></div>
+</div>
+<div class="card" style="flex:1 1 360px">
+<div style="display:flex;flex-direction:column;gap:4px"><h2>Busiest routes</h2><p class="sub">Top 8 by number of flights</p></div>
+<div class="scroll"><table style="min-width:300px"><thead><tr><th scope="col">Route</th><th scope="col" class="r">Flights</th><th scope="col" class="r">Share</th></tr></thead><tbody id="t-routes"></tbody></table></div>
+</div>
+</div>
+<div class="card" id="early-card">
+<div style="display:flex;flex-direction:column;gap:4px">
+<h2>Early look: plan versus actual</h2>
+<p class="sub">Simple comparisons from the planned and actual columns. We will agree the exact metric definitions next, so treat these as a starting point.</p>
+</div>
+<div class="kpis" id="early"></div>
+</div>
+<div class="card">
+<div style="display:flex;flex-direction:column;gap:4px"><h2>Data completeness</h2><p class="sub">Share of flights with a value in each matched column</p></div>
+<div id="fills"></div>
+</div>
+</section>
+
+</main>
+</body>
+</html>
